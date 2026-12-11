@@ -103,6 +103,29 @@ class HttpRangeMiddlewareTest extends AbstractUnitTest
         self::assertEquals('', (string) $result->getBody());
     }
 
+    public function testMiddlewareWithInvalidRangeHeader(): void
+    {
+        $request = new ServerRequest('GET', '/', [
+            'Range' => 'bytes=abc',
+        ]);
+
+        $handler = $this->createMock(RequestHandlerInterface::class);
+        $handler->expects($this->once())
+            ->method('handle')
+            ->willReturnCallback(function () {
+                $response = new Response();
+
+                return $response->withBody($this->getFixtureText());
+            });
+
+        $middleware = new HttpRangeMiddleware(new Psr17Factory());
+        $result = $middleware->process($request, $handler);
+
+        self::assertEquals(200, $result->getStatusCode());
+        self::assertFalse($result->hasHeader('Content-Range'));
+        self::assertEquals(109, \strlen((string) $result->getBody()));
+    }
+
     public function testMemoryUsageOfHugeFiles(): void
     {
         $this->markTestSkipped('Skip, because this test output content');

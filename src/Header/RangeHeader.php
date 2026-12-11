@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Lochmueller\HttpRange\Header;
 
 use Psr\Http\Message\RequestInterface;
+use Ramsey\Http\Range\Exception\InvalidRangeSetException;
+use Ramsey\Http\Range\Exception\InvalidRangeUnitException;
 use Ramsey\Http\Range\Exception\NoRangeException;
 use Ramsey\Http\Range\Exception\NotSatisfiableException;
+use Ramsey\Http\Range\Exception\ParseException;
 use Ramsey\Http\Range\Range;
-use Ramsey\Http\Range\Unit\AbstractUnit;
+use Ramsey\Http\Range\Unit\BytesUnit;
 use Ramsey\Http\Range\Unit\UnitRangesCollection;
 
 class RangeHeader implements HeaderInterace
@@ -73,19 +76,14 @@ class RangeHeader implements HeaderInterace
 
         try {
             $unit = (new Range($this->request, $this->totalSize))->getUnit();
-        } catch (NoRangeException $e) {
-            // No range deliver complete file
+        } catch (NoRangeException|InvalidRangeUnitException|InvalidRangeSetException $e) {
+            // No (usable) range header: deliver complete file
             return;
         }
 
-        if (!$unit instanceof AbstractUnit) {
-            try {
-                $ranges = $unit->getRanges();
-                $this->ranges = $ranges->count() > 0 ? $ranges : null;
-            } catch (NotSatisfiableException $e) {
-                $this->notSatisfiable = true;
-            }
-
+        // RFC 9110, section 14.2: An origin server MUST ignore a Range header field that contains a range unit
+        // it does not understand. Only "bytes" are supported here, so the complete representation is delivered.
+        if (!$unit instanceof BytesUnit) {
             return;
         }
 
@@ -97,6 +95,12 @@ class RangeHeader implements HeaderInterace
                 $ranges[] = $unit->newRange($range, $this->totalSize);
             } catch (NotSatisfiableException $e) {
                 $this->notSatisfiable = true;
+            } catch (ParseException $e) {
+                // RFC 9110, section 14.2: A server MAY ignore the Range header field.
+                // An invalid range set is ignored completely and the complete file is delivered.
+                $this->notSatisfiable = false;
+
+                return;
             }
         }
 

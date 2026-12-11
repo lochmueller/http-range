@@ -111,6 +111,39 @@ class HttpRangeRequestHandlerTest extends AbstractUnitTest
         static::assertEquals('10', $response->getHeaderLine('Content-Length'));
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function invalidRangeHeaderProvider(): iterable
+    {
+        yield 'no number' => ['bytes=abc'];
+        yield 'end before start' => ['bytes=5-2'];
+        yield 'one invalid range in set' => ['bytes=0-9,abc'];
+        yield 'empty range in set' => ['bytes=0-9,,15-19'];
+        yield 'only dash' => ['bytes=-'];
+        yield 'missing range set' => ['bytes='];
+        yield 'missing unit' => ['=0-9'];
+        yield 'unknown unit' => ['items=0-1'];
+        yield 'no unit separator' => ['0-9'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('invalidRangeHeaderProvider')]
+    public function testGetRequestWithInvalidRangeHeaderDeliversCompleteFile(string $rangeHeader): void
+    {
+        $request = new ServerRequest('GET', '/', [
+            'Range' => $rangeHeader,
+        ]);
+
+        $handler = new HttpRangeRequestHandler($this->getFixtureText(), new Psr17Factory());
+
+        $response = $handler->handle($request);
+
+        static::assertEquals(200, $response->getStatusCode());
+        static::assertFalse($response->hasHeader('Content-Range'));
+        static::assertEquals('109', $response->getHeaderLine('Content-Length'));
+        static::assertEquals(109, \strlen((string) $response->getBody()));
+    }
+
     public function testGetRequestWithSingleRangeStartInformation(): void
     {
         $request = new ServerRequest('GET', '/', [

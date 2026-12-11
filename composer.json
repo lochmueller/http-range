@@ -1,6 +1,6 @@
 {
   "name": "lochmueller/http-range",
-  "description": "Use PSR-7 messages and a PSR-15 handler/middleware to handle HTTP Range request and trigger valid partial download for streams/files. Hande multiple ranges and check different env requirements.",
+  "description": "Use PSR-7 messages and a PSR-15 handler/middleware to handle HTTP Range request and trigger valid partial download for streams/files. Handle multiple ranges and check different env requirements.",
   "license": "MIT",
   "autoload": {
     "psr-4": {
