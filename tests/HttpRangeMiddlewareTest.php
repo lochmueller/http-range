@@ -80,6 +80,29 @@ class HttpRangeMiddlewareTest extends AbstractUnitTest
         self::assertEquals(109, \strlen($result->getBody()->getContents()));
     }
 
+    public function testMiddlewareWithNotSatisfiableRange(): void
+    {
+        $request = new ServerRequest('GET', '/', [
+            'Range' => 'bytes=500-600',
+        ]);
+
+        $handler = $this->createMock(RequestHandlerInterface::class);
+        $handler->expects($this->once())
+            ->method('handle')
+            ->willReturnCallback(function () {
+                $response = new Response();
+
+                return $response->withBody($this->getFixtureText());
+            });
+
+        $middleware = new HttpRangeMiddleware(new Psr17Factory());
+        $result = $middleware->process($request, $handler);
+
+        self::assertEquals(416, $result->getStatusCode());
+        self::assertEquals('bytes */109', $result->getHeaderLine('Content-Range'));
+        self::assertEquals('', (string) $result->getBody());
+    }
+
     public function testMemoryUsageOfHugeFiles(): void
     {
         $this->markTestSkipped('Skip, because this test output content');

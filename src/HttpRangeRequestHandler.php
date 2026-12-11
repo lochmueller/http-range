@@ -40,6 +40,12 @@ class HttpRangeRequestHandler implements RequestHandlerInterface
 
         $rangeHeader = new RangeHeader((string) $request->getHeaderLine(RangeHeader::NAME));
         $rangeHeader->setRequestAndTotalSize($request, $this->stream->getSize());
+        if ($rangeHeader->notSatisfiable()) {
+            return $response->withStatus(416)
+                ->withHeader('Content-Range', 'bytes */' . $this->stream->getSize())
+                ->withHeader(ContentLengthHeader::NAME, '0');
+        }
+
         if (!$rangeHeader->valid()) {
             return $response->withBody($this->stream);
         }
