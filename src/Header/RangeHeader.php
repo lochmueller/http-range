@@ -14,7 +14,7 @@ use Ramsey\Http\Range\Range;
 use Ramsey\Http\Range\Unit\BytesUnit;
 use Ramsey\Http\Range\Unit\UnitRangesCollection;
 
-class RangeHeader implements HeaderInterace
+class RangeHeader implements HeaderInterface
 {
     public const NAME = 'Range';
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lochmueller\HttpRange\Header;
 
-class LastModifiedHeader implements HeaderInterace
+class LastModifiedHeader implements HeaderInterface
 {
     public const NAME = 'Last-Modified';
 

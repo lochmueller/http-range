@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lochmueller\HttpRange\Header;
 
-class ContentLengthHeader implements HeaderInterace
+class ContentLengthHeader implements HeaderInterface
 {
     public const NAME = 'Content-Length';
 

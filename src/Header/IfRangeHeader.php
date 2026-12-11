@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lochmueller\HttpRange\Header;
 
-class IfRangeHeader implements HeaderInterace
+class IfRangeHeader implements HeaderInterface
 {
     public const NAME = 'If-Range';
 
@@ -15,7 +15,7 @@ class IfRangeHeader implements HeaderInterace
         return null !== $this->get();
     }
 
-    public function get(): ?HeaderInterace
+    public function get(): ?HeaderInterface
     {
         $etagHeader = new ETagHeader($this->content);
         if ($etagHeader->valid()) {

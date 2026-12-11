@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lochmueller\HttpRange\Header;
 
-class ETagHeader implements HeaderInterace
+class ETagHeader implements HeaderInterface
 {
     public const NAME = 'ETag';
 
