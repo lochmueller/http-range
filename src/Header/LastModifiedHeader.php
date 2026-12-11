@@ -17,16 +17,8 @@ class LastModifiedHeader implements HeaderInterace
 
     public function get(): ?\DateTime
     {
-        try {
-            $dateTime = \DateTime::createFromFormat(\DateTimeInterface::RFC2822, $this->content);
-            if (false === $dateTime) {
-                return null;
-            }
+        $dateTime = \DateTime::createFromFormat(\DateTimeInterface::RFC2822, $this->content);
 
-            return $dateTime;
-        } catch (\Exception) {
-        }
-
-        return null;
+        return false === $dateTime ? null : $dateTime;
     }
 }

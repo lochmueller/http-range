@@ -10,10 +10,8 @@ use PHPUnit\Framework\Attributes\TestWith;
 
 class IfRangeHeaderTest extends AbstractUnitTest
 {
-    #[
-        TestWith(['W/"xyzzy"']),
-        TestWith(['Wed, 21 Oct 2015 07:28:00 GMT'])
-    ]
+    #[TestWith(['W/"xyzzy"']),
+        TestWith(['Wed, 21 Oct 2015 07:28:00 GMT'])]
     public function testValidIfRangeHeader(string $header): void
     {
         $ifRangeHeader = new IfRangeHeader($header);
